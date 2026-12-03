@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDG 6 Water &amp; Marine Pollution Analytics System | 2026CSAE102</title>
+  <style>
+    /* =========================================================================
+       1. DESIGN TOKENS & SELF-CONTAINED RESPONSIVE SYSTEM (NO EXTERNAL CDNS)
+       ========================================================================= */
+    :root {
+      --ocean-950: #082f3a;
+      --ocean-900: #0f4c5c;
+      --ocean-800: #135e72;
+      --ocean-700: #1b7a8c;
+      --ocean-600: #2394a8;
+      --ocean-100: #e0f2f5;
+      --ocean-50: #f0f7f9;
+
+      --slate-950: #020617;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-300: #cbd5e1;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+
+      --emerald-700: #047857;
+      --emerald-600: #059669;
+      --emerald-500: #10b981;
+      --emerald-100: #d1fae5;
+      --emerald-50: #ecfdf5;
+
+      --amber-800: #92400e;
+      --amber-600: #d97706;
+      --amber-500: #f59e0b;
+      --amber-100: #fef3c7;
+      --amber-50: #fffbeb;
+
+      --orange-800: #9a3412;
+      --orange-600: #ea580c;
+      --orange-500: #f97316;
+      --orange-100: #ffedd5;
+      --orange-50: #fff7ed;
+
+      --red-900: #7f1d1d;
+      --red-800: #991b1b;
+      --red-700: #b91c1c;
+      --red-600: #dc2626;
+      --red-500: #ef4444;
+      --red-200: #fecaca;
+      --red-100: #fee2e2;
+      --red-50: #fef2f2;
+
+      --radius-xl: 16px;
+      --radius-lg: 12px;
+      --radius-md: 10px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--ocean-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    @media (min-width: 640px) {
+      .container { padding: 0 24px; }
+    }
+
+    .hidden { display: none !important; }
+
+    /* =========================================================================
+       2. HEADER & NAVIGATION TABS
+       ========================================================================= */
+    .app-header {
+      background: linear-gradient(135deg, var(--ocean-900) 0%, var(--ocean-800) 55%, var(--ocean-700) 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-md);
+      padding: 20px 0 16px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (min-width: 1024px) {
+      .header-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .sdg-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(103, 232, 249, 0.2);
+      color: #cffafe;
+      border: 1px solid rgba(165, 243, 252, 0.35);
+      letter-spacing: 0.3px;
+    }
+
+    .team-caption {
+      font-size: 12px;
+      color: rgba(207, 250, 254, 0.92);
+      font-weight: 500;
+    }
+
+    .app-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    @media (min-width: 640px) {
+      .app-title { font-size: 24px; }
+    }
+
+    .app-subtitle {
+      font-size: 12px;
+      color: rgba(224, 242, 254, 0.88);
+      margin-top: 3px;
+    }
+
+    /* ETL Live Health Pill Box */
+    .etl-health-box {
+      background: rgba(2, 6, 23, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-xl);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .live-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a7f3d0;
+    }
+
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+    }
+
+    .etl-divider {
+      width: 1px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .etl-metrics {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .etl-metric-item span {
+      display: block;
+      font-size: 11px;
+      color: rgba(207, 250, 254, 0.8);
+    }
+
+    .etl-metric-item strong {
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Navigation Bar */
+    .workspace-nav {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: var(--radius-lg);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--ocean-900);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* =========================================================================
+       3. MAIN WORKSPACE, BANNERS & CARDS
+       ========================================================================= */
+    .main-workspace {
+      flex: 1;
+      padding-top: 22px;
+      padding-bottom: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .alert-banner {
+      background: var(--red-50);
+      border: 1px solid var(--red-200);
+      border-left: 5px solid var(--red-600);
+      border-radius: var(--radius-xl);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 768px) {
+      .alert-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .alert-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .alert-icon {
+      padding: 8px;
+      border-radius: 10px;
+      background: var(--red-100);
+      color: var(--red-700);
+      flex-shrink: 0;
+    }
+
+    .alert-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--red-900);
+    }
+
+    .alert-desc {
+      font-size: 13px;
+      color: var(--red-800);
+      margin-top: 2px;
+    }
+
+    .btn-danger {
+      background: var(--red-600);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+    @media (min-width: 768px) {
+      .btn-danger { align-self: center; }
+    }
+    .btn-danger:hover { background: var(--red-700); }
+
+    .toast-banner {
+      border-radius: var(--radius-xl);
+      padding: 13px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+    .toast-success { background: var(--emerald-50); border: 1px solid #a7f3d0; color: #065f46; }
+    .toast-warning { background: var(--amber-50); border: 1px solid #fde68a; color: var(--amber-800); }
+    .toast-error { background: var(--red-50); border: 1px solid var(--red-200); color: var(--red-900); }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Overview Interactive Filter Bar & Simulator */
+    .overview-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 16px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    @media (min-width: 1024px) {
+      .overview-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .region-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .region-pill:hover {
+      border-color: var(--ocean-600);
+      color: var(--ocean-900);
+    }
+    .region-pill.active {
+      background: var(--ocean-900);
+      border-color: var(--ocean-900);
+      color: #ffffff;
+    }
+
+    .simulator-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: var(--ocean-50);
+      border: 1px solid var(--ocean-100);
+      padding: 10px 14px;
+      border-radius: var(--radius-lg);
+    }
+
+    .simulator-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ocean-900);
+    }
+
+    .simulator-box input[type="range"] {
+      accent-color: var(--ocean-700);
+      cursor: pointer;
+      width: 130px;
+    }
+
+    .sim-badge {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--emerald-700);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 4 KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--slate-500);
+    }
+
+    .kpi-icon-wrap {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .kpi-value-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .kpi-number {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-unit {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--slate-400);
+    }
+
+    .kpi-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 4px;
+    }
+
+    /* Charts Row Grid */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .charts-row { grid-template-columns: 2fr 1fr; }
+    }
+
+    .charts-row-equal {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .charts-row-equal { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--slate-900);
+    }
+
+    .chart-subtitle {
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-top: 2px;
+    }
+
+    .chart-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ocean-50);
+      color: var(--ocean-800);
+      border: 1px solid var(--ocean-100);
+    }
+
+    .svg-chart-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .svg-chart-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.28);
+      z-index: 30;
+      white-space: nowrap;
+      transform: translate(-50%, -115%);
+    }
+
+    /* Donut Legend Grid */
+    .tier-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--slate-100);
+    }
+
+    .tier-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    /* Tables */
+    .table-card {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-card-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--slate-100);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead tr {
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    th {
+      padding: 12px 14px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-600);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 13px 14px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--slate-100);
+      vertical-align: middle;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Risk Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .badge-low { background: var(--emerald-100); color: #065f46; border-color: #a7f3d0; }
+    .badge-moderate { background: var(--amber-100); color: var(--amber-800); border-color: #fde68a; }
+    .badge-high { background: var(--orange-100); color: var(--orange-800); border-color: #fed7aa; }
+    .badge-critical { background: var(--red-100); color: var(--red-800); border-color: var(--red-200); }
+
+    /* =========================================================================
+       4. VIEW 2 & VIEW 3 FORMS, INPUTS & BUTTONS
+       ========================================================================= */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 1024px) {
+      .portal-grid { grid-template-columns: 7fr 5fr; }
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .form-row-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .form-row-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .form-row-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    .form-row-4 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .form-row-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .form-row-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--slate-700);
+      margin-bottom: 5px;
+    }
+
+    .input-ctrl {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--slate-900);
+      background: #ffffff;
+    }
+    .input-ctrl:focus {
+      outline: 2px solid var(--ocean-600);
+      border-color: var(--ocean-600);
+    }
+
+    .slider-panel {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .slider-panel input[type="range"] {
+      width: 100%;
+      accent-color: var(--ocean-700);
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--ocean-900);
+      color: #ffffff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: var(--ocean-800); }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--slate-800);
+      border: 1px solid var(--slate-300);
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary:hover { background: var(--slate-50); }
+
+    .btn-amber {
+      background: var(--amber-500);
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-amber:hover { background: var(--amber-600); }
+
+    .dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 2px dashed rgba(27, 122, 140, 0.45);
+      border-radius: var(--radius-xl);
+      background: var(--ocean-50);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      margin-top: 14px;
+    }
+    .dropzone:hover { border-color: var(--ocean-700); }
+
+    .app-footer {
+      background: #ffffff;
+      border-top: 1px solid var(--slate-200);
+      padding: 16px 0;
+      font-size: 12px;
+      color: var(--slate-500);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    @media (min-width: 768px) {
+      .footer-inner { flex-direction: row; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP NAVIGATION & LIVE ETL PIPELINE HEADER
+       ======================================================================= -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <!-- Brand & Team Info -->
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" fill="none" stroke="#a5f3fc" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3.25C12 3.25 5.5 10.2 5.5 14.75a6.5 6.5 0 0013 0C18.5 10.2 12 3.25 12 3.25z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.75 15.25a3.25 3.25 0 003.25 3.25" />
+            </svg>
+          </div>
+          <div>
+            <div class="meta-badges">
+              <span class="sdg-pill">SDG 6 • Clean Water &amp; Sanitation</span>
+              <span class="team-caption">
+                Group Leader: Prasukk Jain (S26CSEU2937) &nbsp;|&nbsp; Member: Pratyush Singh (S26CSEU2898)
+              </span>
+            </div>
+            <h1 class="app-title">SDG 6 Water &amp; Marine Pollution Analytics System</h1>
+            <p class="app-subtitle">
+              Clean Water &amp; Sanitation Decision-Support Platform &nbsp;•&nbsp; Course 2026CSAE102
+            </p>
+          </div>
+        </div>
+
+        <!-- Live ETL Pipeline Health Telemetry -->
+        <div class="etl-health-box" aria-label="ETL Pipeline Status">
+          <div class="live-indicator">
+            <span class="pulse-dot"></span>
+            <span>ETL Pipeline Live</span>
+          </div>
+          <div class="etl-divider"></div>
+          <div class="etl-metrics">
+            <div class="etl-metric-item">
+              <span>Clean Records</span>
+              <strong id="etlCleanCount" style="color:#ffffff;">112</strong>
+            </div>
+            <div class="etl-metric-item">
+              <span>Duplicates Removed</span>
+              <strong id="etlDupCount" style="color:#fde68a;">4</strong>
+            </div>
+            <div class="etl-metric-item">
+              <span>Nulls Imputed</span>
+              <strong id="etlNullCount" style="color:#a5f3fc;">3</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three-View Workspace Switcher -->
+      <nav class="workspace-nav" aria-label="Workspace Views">
+        <button id="tab-overview" class="nav-btn active" onclick="switchView('overview')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z" />
+          </svg>
+          1. Overview Dashboard
+        </button>
+
+        <button id="tab-portal" class="nav-btn" onclick="switchView('portal')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          2. Data Submission &amp; CSV Ingestion Portal
+        </button>
+
+        <button id="tab-comparative" class="nav-btn" onclick="switchView('comparative')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+          </svg>
+          3. Comparative Analytics View
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       MAIN WORKSPACE CONTAINER
+       ======================================================================= -->
+  <main class="container main-workspace">
+
+    <!-- DYNAMIC CRITICAL THRESHOLD ALERT BANNER -->
+    <div id="criticalAlertBanner" class="alert-banner">
+      <div class="alert-left">
+        <div class="alert-icon">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="alert-title">Critical Threshold Alert — Automated SDG 6 Risk Notifier</div>
+          <p id="criticalAlertText" class="alert-desc">Loading critical threshold telemetry...</p>
+        </div>
+      </div>
+      <button class="btn-danger" onclick="inspectCriticalRecords()">Inspect Critical Hotspots →</button>
+    </div>
+
+    <!-- INLINE TOAST NOTIFICATION -->
+    <div id="toastBanner" class="toast-banner toast-success hidden">
+      <span id="toastMessage"></span>
+      <button onclick="hideToast()" style="background:none;border:none;font-weight:800;cursor:pointer;color:inherit;">✕</button>
+    </div>
+
+    <!-- =====================================================================
+         VIEW 1: OVERVIEW DASHBOARD (WITH INTERACTIVE PILLS & MITIGATION SIM)
+         ===================================================================== -->
+    <section id="view-overview" style="display:flex;flex-direction:column;gap:20px;">
+
+      <!-- Interactive Overview Scope Filter & What-If Mitigation Simulator -->
+      <div class="overview-toolbar">
+        <div>
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--slate-500);margin-bottom:6px;">
+            Active Basin Scope (Click to Slice Dashboard Numbers)
+          </div>
+          <div class="pill-group" id="overviewRegionPills">
+            <button class="region-pill active" data-region="ALL" onclick="setOverviewRegion('ALL')">All Basins (112)</button>
+            <button class="region-pill" data-region="Hindon River - Ghaziabad" onclick="setOverviewRegion('Hindon River - Ghaziabad')">Hindon River</button>
+            <button class="region-pill" data-region="Yamuna Basin - Noida" onclick="setOverviewRegion('Yamuna Basin - Noida')">Yamuna Basin</button>
+            <button class="region-pill" data-region="Ganga Canal - Bulandshahr" onclick="setOverviewRegion('Ganga Canal - Bulandshahr')">Ganga Canal</button>
+            <button class="region-pill" data-region="Surajpur Wetland" onclick="setOverviewRegion('Surajpur Wetland')">Surajpur Wetland</button>
+          </div>
+        </div>
+
+        <div class="simulator-box">
+          <label for="mitigationSlider">What-If SDG 6 Mitigation Intensity:</label>
+          <input
+            id="mitigationSlider"
+            type="range"
+            min="1.0"
+            max="5.0"
+            step="0.2"
+            value="2.6"
+            oninput="onMitigationChange(this.value)"
+          />
+          <span id="mitigationRateBadge" class="sim-badge">2.6% / yr abatement</span>
+        </div>
+      </div>
+
+      <!-- 4 KPI CARDS -->
+      <div class="kpi-grid">
+        <!-- KPI 1: Mean PSI -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Mean Pollution Severity</span>
+            <div class="kpi-icon-wrap" style="background:var(--ocean-50);color:var(--ocean-700);">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-value-row">
+              <span id="kpiMeanPsi" class="kpi-number" style="color:var(--slate-900);">46.8</span>
+              <span class="kpi-unit">/ 100 PSI</span>
+              <span id="kpiMeanDeltaPill" class="kpi-pill" style="background:var(--amber-100);color:var(--amber-800);">+12.4 vs 2020</span>
+            </div>
+            <p id="kpiMeanPsiSub" class="kpi-sub">Composite weighted index across 112 logs</p>
+          </div>
+        </div>
+
+        <!-- KPI 2: High / Critical Risk Share -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">High / Critical Risk Share</span>
+            <div class="kpi-icon-wrap" style="background:var(--amber-50);color:var(--amber-600);">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-value-row">
+              <span id="kpiHighCritShare" class="kpi-number" style="color:var(--orange-600);">42.9%</span>
+              <span id="kpiCritOnlyPill" class="kpi-pill" style="background:var(--red-100);color:var(--red-800);">8 Critical</span>
+            </div>
+            <p id="kpiHighCritSub" class="kpi-sub">48 of 112 observations ≥ 50 PSI threshold</p>
+          </div>
+        </div>
+
+        <!-- KPI 3: 2040 Baseline Forecast -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">2040 Baseline Forecast</span>
+            <div class="kpi-icon-wrap" style="background:var(--red-50);color:var(--red-600);">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-value-row">
+              <span id="kpi2040Baseline" class="kpi-number" style="color:var(--red-600);">78.4</span>
+              <span class="kpi-pill" style="background:var(--red-100);color:var(--red-800);">Unmitigated Drift</span>
+            </div>
+            <p id="kpi2040SlopeSub" class="kpi-sub">OLS drift: +1.68 PSI/yr without policy</p>
+          </div>
+        </div>
+
+        <!-- KPI 4: 2040 SDG 6 Target PSI -->
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">2040 SDG 6 Target PSI</span>
+            <div class="kpi-icon-wrap" style="background:var(--emerald-50);color:var(--emerald-600);">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="kpi-value-row">
+              <span id="kpi2040Intervention" class="kpi-number" style="color:var(--emerald-600);">54.2</span>
+              <span id="kpi2040DeltaBadge" class="kpi-pill" style="background:var(--emerald-100);color:#065f46;">-24.2 PSI vs Baseline</span>
+            </div>
+            <p id="kpi2040TargetSub" class="kpi-sub">30.9% reduction via filtration &amp; runoff control</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW (2040 TRAJECTORY + RISK TIER DONUT) -->
+      <div class="charts-row">
+        <!-- Chart 1: 2040 Pollution Accumulation Trajectory -->
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h2 class="chart-title">2040 Pollution Accumulation Trajectory (2020–2040)</h2>
+              <p class="chart-subtitle">
+                Annual observed mean PSI (solid teal) vs. OLS baseline drift (dashed red) &amp; SDG 6 mitigation curve (dashed green)
+              </p>
+            </div>
+            <span id="trajectorySlopeTag" class="chart-tag">OLS Slope: +1.68 PSI/yr</span>
+          </div>
+
+          <!-- Legend Strip -->
+          <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12px;margin-bottom:10px;color:var(--slate-700);font-weight:600;">
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="width:18px;height:3px;background:#0f4c5c;display:inline-block;border-radius:2px;"></span>
+              Historical Observed PSI
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="width:18px;height:0;border-top:3px dashed #dc2626;display:inline-block;"></span>
+              2040 Baseline Regression Drift
+            </span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="width:18px;height:0;border-top:3px dashed #059669;display:inline-block;"></span>
+              SDG 6 Intervention Target Curve
+            </span>
+          </div>
+
+          <div class="svg-chart-box" id="trajectoryChartContainer">
+            <svg id="trajectorySvg" viewBox="0 0 760 300" role="img" aria-label="2040 Pollution Trajectory Chart"></svg>
+            <div id="trajectoryTooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </div>
+
+        <!-- Chart 2: Risk Tier Breakdown Donut -->
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <h2 class="chart-title">Risk Tier Breakdown</h2>
+            <p class="chart-subtitle">
+              Distribution across Low (&lt;25), Moderate (25–49), High (50–74), and Critical (≥75)
+            </p>
+          </div>
+
+          <div class="svg-chart-box" style="max-width:250px;margin:10px auto;">
+            <svg id="donutSvg" viewBox="0 0 240 240" role="img" aria-label="Risk Tier Breakdown Donut Chart"></svg>
+          </div>
+
+          <div class="tier-grid">
+            <div class="tier-stat" style="background:var(--emerald-50);color:#065f46;">
+              <span>● Low (&lt;25)</span>
+              <strong id="tierCountLow">0 (0%)</strong>
+            </div>
+            <div class="tier-stat" style="background:var(--amber-50);color:var(--amber-800);">
+              <span>● Moderate (25–49)</span>
+              <strong id="tierCountModerate">0 (0%)</strong>
+            </div>
+            <div class="tier-stat" style="background:var(--orange-50);color:var(--orange-800);">
+              <span>● High (50–74)</span>
+              <strong id="tierCountHigh">0 (0%)</strong>
+            </div>
+            <div class="tier-stat" style="background:var(--red-50);color:var(--red-800);">
+              <span>● Critical (≥75)</span>
+              <strong id="tierCountCritical">0 (0%)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTAMINATION HOTSPOTS & ACTIONABLE SDG 6 INSIGHTS TABLE -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <div>
+            <h2 class="chart-title">Contamination Hotspots &amp; Actionable SDG 6 Insights</h2>
+            <p class="chart-subtitle">
+              Regional ranking by composite Pollution Severity Index (PSI) with targeted remediation actions
+            </p>
+          </div>
+          <span style="font-size:12px;color:var(--slate-600);background:var(--slate-100);padding:5px 10px;border-radius:8px;font-family:monospace;">
+            PSI = 0.40·Debris + 0.35·Turbidity + 0.25·|pH−7|
+          </span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Monitoring Region</th>
+                <th class="text-center">Logs</th>
+                <th class="text-right">Avg PSI</th>
+                <th class="text-right">Peak PSI</th>
+                <th class="text-right">Avg Debris (kg/km²)</th>
+                <th class="text-right">Avg Turbidity (NTU)</th>
+                <th class="text-right">Avg pH</th>
+                <th class="text-center">Risk Status</th>
+                <th>Actionable SDG 6 Intervention</th>
+              </tr>
+            </thead>
+            <tbody id="hotspotTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 2: DATA SUBMISSION & CSV INGESTION PORTAL
+         ===================================================================== -->
+    <section id="view-portal" class="hidden">
+      <div class="portal-grid">
+        <!-- Left: Field Observation Form -->
+        <div class="card">
+          <div style="border-bottom:1px solid var(--slate-100);padding-bottom:14px;margin-bottom:18px;">
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--ocean-700);">
+              Channel A • Crowdsourced &amp; Field Intake
+            </span>
+            <h2 class="chart-title" style="margin-top:3px;">Field Observation Submission Form</h2>
+            <p class="chart-subtitle">
+              Validates coordinates, normalizes physical/chemical indicators, computes PSI live, and recalculates the 2040 forecast.
+            </p>
+          </div>
+
+          <form id="fieldObservationForm" style="display:flex;flex-direction:column;gap:16px;">
+            <div class="form-row-2">
+              <div>
+                <label for="inputRegion" class="field-label">Monitoring Region</label>
+                <select id="inputRegion" class="input-ctrl" onchange="syncRegionDefaults()">
+                  <option value="Yamuna Basin - Noida">Yamuna Basin - Noida</option>
+                  <option value="Hindon River - Ghaziabad">Hindon River - Ghaziabad</option>
+                  <option value="Surajpur Wetland">Surajpur Wetland</option>
+                  <option value="Ganga Canal - Bulandshahr">Ganga Canal - Bulandshahr</option>
+                </select>
+              </div>
+              <div>
+                <label for="inputWaterBody" class="field-label">Water Body / Site Name</label>
+                <input id="inputWaterBody" class="input-ctrl" type="text" required value="Yamuna Basin" />
+              </div>
+            </div>
+
+            <div class="form-row-3">
+              <div>
+                <label for="inputLat" class="field-label">Latitude (-90 to 90)</label>
+                <input id="inputLat" class="input-ctrl" type="number" step="0.0001" min="-90" max="90" required value="28.5355" />
+              </div>
+              <div>
+                <label for="inputLon" class="field-label">Longitude (-180 to 180)</label>
+                <input id="inputLon" class="input-ctrl" type="number" step="0.0001" min="-180" max="180" required value="77.3910" />
+              </div>
+              <div>
+                <label for="inputSource" class="field-label">Data Source Tag</label>
+                <select id="inputSource" class="input-ctrl">
+                  <option value="Crowdsourced">Crowdsourced</option>
+                  <option value="Govt/Sensor">Govt/Sensor</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slider-panel">
+              <div>
+                <div class="slider-head">
+                  <label for="inputDebris" style="color:var(--slate-700);">Observed Debris Density (0–500 kg/km²)</label>
+                  <span id="valDebris" style="color:var(--ocean-900);">195 kg/km²</span>
+                </div>
+                <input id="inputDebris" type="range" min="0" max="500" step="1" value="195" oninput="updateLiveFormPreview()" />
+              </div>
+
+              <div>
+                <div class="slider-head">
+                  <label for="inputTurbidity" style="color:var(--slate-700);">Water Turbidity (0–100 NTU)</label>
+                  <span id="valTurbidity" style="color:var(--ocean-900);">38 NTU</span>
+                </div>
+                <input id="inputTurbidity" type="range" min="0" max="100" step="0.5" value="38" oninput="updateLiveFormPreview()" />
+              </div>
+
+              <div>
+                <div class="slider-head">
+                  <label for="inputPh" style="color:var(--slate-700);">Measured pH Level (0–14 scale; Neutral = 7.0)</label>
+                  <span id="valPh" style="color:var(--ocean-900);">7.4 pH</span>
+                </div>
+                <input id="inputPh" type="range" min="0" max="14" step="0.1" value="7.4" oninput="updateLiveFormPreview()" />
+              </div>
+
+              <div style="border-top:1px solid var(--slate-200);padding-top:10px;display:flex;align-items:center;justify-content:space-between;">
+                <span style="font-size:12px;font-weight:700;color:var(--slate-600);">Live Computed PSI Preview:</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <strong id="previewPsiNumber" style="font-size:18px;color:var(--slate-900);">31.76</strong>
+                  <span id="previewPsiBadge" class="badge badge-moderate">Moderate</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="submit" class="btn-primary">Validate &amp; Submit Observation to Pipeline</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Batch CSV Upload & Audit Log -->
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div class="card">
+            <span style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--ocean-700);">
+              Channel B • Structured Tabular Intake
+            </span>
+            <h2 class="chart-title" style="margin-top:3px;">Batch CSV Upload &amp; ETL Sanitizer</h2>
+            <p class="chart-subtitle">
+              Validates required headers, deduplicates identical logs, verifies lat/lon bounds, and median-imputes missing sensor readings.
+            </p>
+
+            <label for="csvFileInput" class="dropzone">
+              <svg width="30" height="30" fill="none" stroke="var(--ocean-700)" stroke-width="2" viewBox="0 0 24 24" style="margin-bottom:8px;">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+              </svg>
+              <strong style="font-size:14px;color:var(--ocean-900);">Click to select a .csv dataset</strong>
+              <span style="font-size:11px;color:var(--slate-500);margin-top:4px;">
+                Columns: record_id, timestamp, region, water_body, latitude, longitude, debris_density_kg_km2, turbidity_ntu, ph_level, source_type
+              </span>
+              <input id="csvFileInput" type="file" accept=".csv" class="hidden" onchange="handleCsvUpload(event)" />
+            </label>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--slate-100);display:flex;flex-direction:column;gap:10px;">
+              <span style="font-size:12px;font-weight:700;color:var(--slate-700);">Quick Testing &amp; Sample Templates:</span>
+              <div class="form-row-2">
+                <button type="button" class="btn-secondary" onclick="downloadSampleCsv()">⬇ Download Sample CSV</button>
+                <button type="button" class="btn-amber" onclick="loadDemoSpikeData()">⚡ Load Demo Spike Data</button>
+              </div>
+              <p style="font-size:11px;color:var(--slate-500);">
+                "Load Demo Spike Data" injects 4 test records (including 1 duplicate, 1 null turbidity value, and 2 Critical discharge spikes) to verify live ETL cleaning and alerting.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);">Latest ETL Sanitization Audit</h3>
+            <div id="etlAuditSummary" style="margin-top:8px;font-size:12px;color:var(--slate-600);line-height:1.5;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VIEW 3: COMPARATIVE ANALYTICS VIEW
+         ===================================================================== -->
+    <section id="view-comparative" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+      <!-- Multi-Dimensional Filter Controls -->
+      <div class="card">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--slate-100);">
+          <div>
+            <h2 class="chart-title">Comparative Multi-Dimensional Filters</h2>
+            <p class="chart-subtitle">Slice environmental logs by basin region, telemetry source, risk tier, and year range</p>
+          </div>
+          <button class="btn-secondary" onclick="resetComparativeFilters()">Reset All Filters</button>
+        </div>
+
+        <div class="form-row-4">
+          <div>
+            <label for="filterRegion" class="field-label">Monitoring Region</label>
+            <select id="filterRegion" class="input-ctrl" onchange="renderComparativeView()">
+              <option value="ALL">All Regions (4 Basins)</option>
+              <option value="Yamuna Basin - Noida">Yamuna Basin - Noida</option>
+              <option value="Hindon River - Ghaziabad">Hindon River - Ghaziabad</option>
+              <option value="Surajpur Wetland">Surajpur Wetland</option>
+              <option value="Ganga Canal - Bulandshahr">Ganga Canal - Bulandshahr</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterSource" class="field-label">Data Source Type</label>
+            <select id="filterSource" class="input-ctrl" onchange="renderComparativeView()">
+              <option value="ALL">All Sources (Crowdsourced + Sensor)</option>
+              <option value="Crowdsourced">Crowdsourced Only</option>
+              <option value="Govt/Sensor">Govt/Sensor Only</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="filterRisk" class="field-label">Risk Tier</label>
+            <select id="filterRisk" class="input-ctrl" onchange="renderComparativeView()">
+              <option value="ALL">All Risk Tiers</option>
+              <option value="Critical">Critical (PSI ≥ 75)</option>
+              <option value="High">High (50–74.9)</option>
+              <option value="Moderate">Moderate (25–49.9)</option>
+              <option value="Low">Low (&lt;25)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">Observation Year Range</label>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <select id="filterYearStart" class="input-ctrl" onchange="renderComparativeView()"></select>
+              <span style="font-size:12px;font-weight:700;color:var(--slate-400);">to</span>
+              <select id="filterYearEnd" class="input-ctrl" onchange="renderComparativeView()"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparative Charts Row -->
+      <div class="charts-row-equal">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Turbidity (NTU) vs. Debris Density (kg/km²)</h3>
+              <p class="chart-subtitle">Multi-pollutant correlation scatter plot colored by Risk Tier</p>
+            </div>
+          </div>
+          <div class="svg-chart-box" id="scatterChartContainer">
+            <svg id="scatterSvg" viewBox="0 0 540 290" role="img" aria-label="Turbidity vs Debris Scatter Plot"></svg>
+            <div id="scatterTooltip" class="chart-tooltip hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Regional Average PSI Comparison</h3>
+              <p class="chart-subtitle">Mean Pollution Severity Index across filtered monitoring basins</p>
+            </div>
+          </div>
+          <div class="svg-chart-box">
+            <svg id="barSvg" viewBox="0 0 540 290" role="img" aria-label="Regional Average PSI Bar Chart"></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytical Records Table -->
+      <div class="table-card">
+        <div class="table-card-header">
+          <div>
+            <h3 class="chart-title">Validated Analytical Records</h3>
+            <p id="filteredRecordCounter" class="chart-subtitle">Showing 112 validated observations</p>
+          </div>
+          <div style="width:100%;max-width:290px;">
+            <input
+              id="recordSearchInput"
+              class="input-ctrl"
+              type="text"
+              oninput="renderComparativeView()"
+              placeholder="Search ID, water body, region..."
+            />
+          </div>
+        </div>
+        <div class="table-scroll" style="max-height:440px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Record ID</th>
+                <th>Timestamp</th>
+                <th>Region &amp; Water Body</th>
+                <th>Coordinates</th>
+                <th class="text-right">Debris</th>
+                <th class="text-right">Turbidity</th>
+                <th class="text-right">pH</th>
+                <th>Source</th>
+                <th class="text-right">PSI Score</th>
+                <th class="text-center">Risk Tier</th>
+              </tr>
+            </thead>
+            <tbody id="recordsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>Technology and Sustainability [2026CSAE102] • SDG 6 Clean Water &amp; Sanitation Decision-Support System</span>
+      <span>Group Leader: Prasukk Jain (S26CSEU2937) &nbsp;|&nbsp; Member: Pratyush Singh (S26CSEU2898)</span>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       SELF-CONTAINED ANALYTICS, ETL PIPELINE & SVG VISUALIZATION ENGINE
+       ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & REGIONAL METADATA
+    // =========================================================================
+    const REQUIRED_COLUMNS = [
+      'record_id',
+      'timestamp',
+      'region',
+      'water_body',
+      'latitude',
+      'longitude',
+      'debris_density_kg_km2',
+      'turbidity_ntu',
+      'ph_level',
+      'source_type'
+    ];
+
+    const REGION_METADATA = {
+      'Hindon River - Ghaziabad': {
+        shortName: 'Hindon River',
+        waterBody: 'Hindon River',
+        lat: 28.6692,
+        lon: 77.4538,
+        intervention: 'Upgrade municipal STP capacity & deploy industrial effluent telemetry'
+      },
+      'Yamuna Basin - Noida': {
+        shortName: 'Yamuna Basin',
+        waterBody: 'Yamuna Basin',
+        lat: 28.5355,
+        lon: 77.3910,
+        intervention: 'Install floating trash booms at Okhla barrage & buffer runoff zones'
+      },
+      'Ganga Canal - Bulandshahr': {
+        shortName: 'Ganga Canal',
+        waterBody: 'Ganga Canal',
+        lat: 28.4070,
+        lon: 77.8498,
+        intervention: 'Deploy automated turbidity/pH sluice sensors & community debris screens'
+      },
+      'Surajpur Wetland': {
+        shortName: 'Surajpur Wetland',
+        waterBody: 'Surajpur Wetland',
+        lat: 28.5180,
+        lon: 77.4920,
+        intervention: 'Maintain bio-remediation reed beds & enforce perimeter waste bans'
+      }
+    };
+
+    let rawRecords = [];
+    let cleanScoredRecords = [];
+    let overviewRegionFilter = 'ALL';
+    let annualAbatementRate = 0.026; // 2.6% default annual SDG 6 mitigation rate
+
+    let etlStats = {
+      cleanCount: 0,
+      duplicatesRemoved: 0,
+      nullsImputed: 0
+    };
+
+    // =========================================================================
+    // 2. CURATED MULTI-YEAR DATASET (2020–2026) WITH BUILT-IN ETL TEST CASES
+    // =========================================================================
+    function generateInitialDataset() {
+      let seed = 42;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+      function randNormal(mean, std) {
+        const u1 = Math.max(1e-6, rand());
+        const u2 = rand();
+        const z = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+        return mean + z * std;
+      }
+
+      const regions = [
+        'Yamuna Basin - Noida',
+        'Hindon River - Ghaziabad',
+        'Surajpur Wetland',
+        'Ganga Canal - Bulandshahr'
+      ];
+
+      const regionBaseBias = {
+        'Hindon River - Ghaziabad': 1.28,
+        'Yamuna Basin - Noida': 1.14,
+        'Ganga Canal - Bulandshahr': 0.84,
+        'Surajpur Wetland': 0.56
+      };
+
+      const records = [];
+      let idCounter = 1001;
+
+      for (let year = 2020; year <= 2026; year++) {
+        const yearDrift = (year - 2020) * 3.4;
+        for (const region of regions) {
+          const bias = regionBaseBias[region];
+          for (let i = 0; i < 4; i++) {
+            const debris = Math.min(495, Math.max(18, randNormal((125 + yearDrift * 7.2) * bias, 30)));
+            const turbidity = Math.min(98, Math.max(5, randNormal((25 + yearDrift * 2.5) * bias, 7.5)));
+            const phShift = (0.30 + (year - 2020) * 0.06) * bias;
+            const ph = Math.min(9.8, Math.max(4.8, randNormal(7.0 + phShift, 0.32)));
+
+            const meta = REGION_METADATA[region];
+            const lat = Number((meta.lat + (rand() - 0.5) * 0.036).toFixed(4));
+            const lon = Number((meta.lon + (rand() - 0.5) * 0.036).toFixed(4));
+            const month = String(((idCounter + year) % 12) + 1).padStart(2, '0');
+            const day = String(((idCounter * 3) % 27) + 1).padStart(2, '0');
+
+            records.push({
+              record_id: `WQ-${idCounter++}`,
+              timestamp: `${year}-${month}-${day} 10:30:00`,
+              region: region,
+              water_body: meta.waterBody,
+              latitude: lat,
+              longitude: lon,
+              debris_density_kg_km2: Number(debris.toFixed(2)),
+              turbidity_ntu: Number(turbidity.toFixed(2)),
+              ph_level: Number(ph.toFixed(2)),
+              source_type: rand() > 0.45 ? 'Govt/Sensor' : 'Crowdsourced'
+            });
+          }
+        }
+      }
+
+      // Inject 3 realistic missing sensor fields & 4 duplicate rows so ETL pipeline sanitization is demonstrated live on startup
+      records[14].turbidity_ntu = '';
+      records[49].debris_density_kg_km2 = '';
+      records[88].ph_level = '';
+
+      const duplicateSamples = [
+        { ...records[5], record_id: 'WQ-DUP-01' },
+        { ...records[22], record_id: 'WQ-DUP-02' },
+        { ...records[61], record_id: 'WQ-DUP-03' },
+        { ...records[94], record_id: 'WQ-DUP-04' }
+      ];
+
+      return records.concat(duplicateSamples);
+    }
+
+    // =========================================================================
+    // 3. ETL SANITIZATION & COMPOSITE PSI SCORING ENGINE
+    // =========================================================================
+    function computePsiAndTier(debris, turbidity, ph) {
+      const debrisNorm = Math.min(100, Math.max(0, (debris / 500.0) * 100.0));
+      const turbidityNorm = Math.min(100, Math.max(0, (turbidity / 100.0) * 100.0));
+      const phDevNorm = Math.min(100, Math.max(0, (Math.abs(ph - 7.0) / 3.5) * 100.0));
+
+      const psi = Number(((0.40 * debrisNorm) + (0.35 * turbidityNorm) + (0.25 * phDevNorm)).toFixed(2));
+      let tier = 'Low';
+      if (psi >= 75) tier = 'Critical';
+      else if (psi >= 50) tier = 'High';
+      else if (psi >= 25) tier = 'Moderate';
+
+      return { psi, tier };
+    }
+
+    function median(values) {
+      if (!values.length) return 0;
+      const sorted = [...values].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+    }
+
+    function runAnalyticsPipeline(incomingRaw) {
+      let duplicatesRemoved = 0;
+      let nullsImputed = 0;
+
+      const seenKeys = new Set();
+      const deduped = [];
+      for (const row of incomingRaw) {
+        const key = `${row.timestamp}|${row.region}|${row.debris_density_kg_km2}|${row.turbidity_ntu}`;
+        if (seenKeys.has(key)) {
+          duplicatesRemoved++;
+          continue;
+        }
+        seenKeys.add(key);
+        deduped.push({ ...row });
+      }
+
+      const coordValid = deduped.filter(r => {
+        const lat = Number(r.latitude);
+        const lon = Number(r.longitude);
+        return !Number.isNaN(lat) && !Number.isNaN(lon) && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+      });
+
+      const validDebris = coordValid
+        .map(r => Number(r.debris_density_kg_km2))
+        .filter((_, idx) => coordValid[idx].debris_density_kg_km2 !== '' && coordValid[idx].debris_density_kg_km2 !== null && !Number.isNaN(Number(coordValid[idx].debris_density_kg_km2)));
+      const validTurb = coordValid
+        .map(r => Number(r.turbidity_ntu))
+        .filter((_, idx) => coordValid[idx].turbidity_ntu !== '' && coordValid[idx].turbidity_ntu !== null && !Number.isNaN(Number(coordValid[idx].turbidity_ntu)));
+      const validPh = coordValid
+        .map(r => Number(r.ph_level))
+        .filter((_, idx) => coordValid[idx].ph_level !== '' && coordValid[idx].ph_level !== null && !Number.isNaN(Number(coordValid[idx].ph_level)));
+
+      const medDebris = median(validDebris);
+      const medTurb = median(validTurb);
+      const medPh = median(validPh) || 7.0;
+
+      const sanitized = coordValid.map((r, idx) => {
+        let d = Number(r.debris_density_kg_km2);
+        if (r.debris_density_kg_km2 === '' || r.debris_density_kg_km2 === null || Number.isNaN(d)) {
+          d = Number(medDebris.toFixed(2));
+          nullsImputed++;
+        }
+
+        let t = Number(r.turbidity_ntu);
+        if (r.turbidity_ntu === '' || r.turbidity_ntu === null || Number.isNaN(t)) {
+          t = Number(medTurb.toFixed(2));
+          nullsImputed++;
+        }
+
+        let p = Number(r.ph_level);
+        if (r.ph_level === '' || r.ph_level === null || Number.isNaN(p)) {
+          p = Number(medPh.toFixed(2));
+          nullsImputed++;
+        }
+
+        const parsedYear = Number(String(r.timestamp).slice(0, 4));
+        const year = !Number.isNaN(parsedYear) && parsedYear >= 2000 ? parsedYear : 2026;
+        const { psi, tier } = computePsiAndTier(d, t, p);
+
+        return {
+          record_id: r.record_id || `WQ-${1001 + idx}`,
+          timestamp: r.timestamp,
+          year: year,
+          region: r.region,
+          water_body: r.water_body || r.region.split(' - ')[0],
+          latitude: Number(Number(r.latitude).toFixed(4)),
+          longitude: Number(Number(r.longitude).toFixed(4)),
+          debris_density_kg_km2: d,
+          turbidity_ntu: t,
+          ph_level: p,
+          source_type: r.source_type || 'Crowdsourced',
+          psi_score: psi,
+          risk_tier: tier
+        };
+      });
+
+      cleanScoredRecords = sanitized;
+      etlStats = {
+        cleanCount: sanitized.length,
+        duplicatesRemoved,
+        nullsImputed
+      };
+    }
+
+    function computeForecastForSubset(records, abatementRate) {
+      const yearMap = new Map();
+      for (const r of records) {
+        if (!yearMap.has(r.year)) yearMap.set(r.year, []);
+        yearMap.get(r.year).push(r.psi_score);
+      }
+
+      const years = Array.from(yearMap.keys()).sort((a, b) => a - b);
+      const historicalPoints = years.map(yr => {
+        const vals = yearMap.get(yr);
+        const avg = vals.reduce((acc, v) => acc + v, 0) / vals.length;
+        return { year: yr, avgPsi: Number(avg.toFixed(2)) };
+      });
+
+      const n = historicalPoints.length || 1;
+      const meanX = historicalPoints.reduce((s, p) => s + p.year, 0) / n;
+      const meanY = historicalPoints.reduce((s, p) => s + p.avgPsi, 0) / n;
+
+      let num = 0;
+      let den = 0;
+      for (const p of historicalPoints) {
+        num += (p.year - meanX) * (p.avgPsi - meanY);
+        den += (p.year - meanX) ** 2;
+      }
+      const slope = den === 0 ? 1.65 : num / den;
+      const intercept = meanY - slope * meanX;
+
+      const startYear = Math.min(2020, years[0] || 2020);
+      const series = [];
+      for (let yr = startYear; yr <= 2040; yr++) {
+        const histMatch = historicalPoints.find(p => p.year === yr);
+        const baselineRaw = intercept + slope * yr;
+        const baselinePsi = Number(Math.min(100, Math.max(0, baselineRaw)).toFixed(2));
+
+        let interventionPsi = baselinePsi;
+        if (yr > 2026) {
+          const yearsPost = yr - 2026;
+          const mitigated = baselinePsi * Math.pow(1 - abatementRate, yearsPost);
+          interventionPsi = Number(Math.max(10.0, mitigated).toFixed(2));
+        }
+
+        series.push({
+          year: yr,
+          historicalPsi: histMatch ? histMatch.avgPsi : null,
+          baselinePsi,
+          interventionPsi
+        });
+      }
+
+      return {
+        series,
+        slope: Number(slope.toFixed(2)),
+        point2020: historicalPoints.find(p => p.year === 2020)?.avgPsi || meanY,
+        point2040: series[series.length - 1]
+      };
+    }
+
+    // =========================================================================
+    // 4. OVERVIEW DASHBOARD CONTROLS & CUSTOM SVG CHARTS
+    // =========================================================================
+    function setOverviewRegion(region) {
+      overviewRegionFilter = region;
+      document.querySelectorAll('#overviewRegionPills .region-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.region === region);
+      });
+      renderOverviewDashboard();
+    }
+
+    function onMitigationChange(val) {
+      annualAbatementRate = Number(val) / 100;
+      document.getElementById('mitigationRateBadge').textContent = `${Number(val).toFixed(1)}% / yr abatement`;
+      renderOverviewDashboard();
+    }
+
+    function getRiskBadgeHtml(tier) {
+      const cls = {
+        Low: 'badge-low',
+        Moderate: 'badge-moderate',
+        High: 'badge-high',
+        Critical: 'badge-critical'
+      }[tier] || 'badge-low';
+      return `<span class="badge ${cls}">${tier}</span>`;
+    }
+
+    function updateHeaderAndAlerts() {
+      document.getElementById('etlCleanCount').textContent = etlStats.cleanCount;
+      document.getElementById('etlDupCount').textContent = etlStats.duplicatesRemoved;
+      document.getElementById('etlNullCount').textContent = etlStats.nullsImputed;
+
+      // Update "All Basins" pill label with live total count
+      const allBtn = document.querySelector('#overviewRegionPills .region-pill[data-region="ALL"]');
+      if (allBtn) allBtn.textContent = `All Basins (${cleanScoredRecords.length})`;
+
+      const criticalObs = cleanScoredRecords.filter(r => r.psi_score >= 75);
+      const alertBanner = document.getElementById('criticalAlertBanner');
+      if (criticalObs.length > 0) {
+        const hotspotRegions = [...new Set(criticalObs.map(r => r.region))].join(', ');
+        const maxRecord = criticalObs.reduce((max, r) => (r.psi_score > max.psi_score ? r : max), criticalObs[0]);
+        document.getElementById('criticalAlertText').textContent =
+          `${criticalObs.length} water observation(s) exceed the Critical threshold (PSI ≥ 75) across ${hotspotRegions}. Peak recorded PSI: ${maxRecord.psi_score.toFixed(2)} (${maxRecord.record_id} at ${maxRecord.water_body}).`;
+        alertBanner.classList.remove('hidden');
+      } else {
+        alertBanner.classList.add('hidden');
+      }
+    }
+
+    function renderOverviewDashboard() {
+      const subset = overviewRegionFilter === 'ALL'
+        ? cleanScoredRecords
+        : cleanScoredRecords.filter(r => r.region === overviewRegionFilter);
+
+      const total = subset.length || 1;
+      const meanPsi = subset.reduce((s, r) => s + r.psi_score, 0) / total;
+      const highCritCount = subset.filter(r => r.psi_score >= 50).length;
+      const critOnlyCount = subset.filter(r => r.psi_score >= 75).length;
+      const highCritShare = (highCritCount / total) * 100;
+
+      const forecast = computeForecastForSubset(subset, annualAbatementRate);
+      const delta2020 = (meanPsi - forecast.point2020).toFixed(1);
+      const delta2040 = (forecast.point2040.interventionPsi - forecast.point2040.baselinePsi).toFixed(1);
+      const pctReduction2040 = forecast.point2040.baselinePsi > 0
+        ? (((forecast.point2040.baselinePsi - forecast.point2040.interventionPsi) / forecast.point2040.baselinePsi) * 100).toFixed(1)
+        : '0.0';
+
+      // Populate 4 KPI Cards
+      document.getElementById('kpiMeanPsi').textContent = meanPsi.toFixed(1);
+      document.getElementById('kpiMeanDeltaPill').textContent = `${Number(delta2020) >= 0 ? '+' : ''}${delta2020} vs 2020`;
+      document.getElementById('kpiMeanPsiSub').textContent =
+        overviewRegionFilter === 'ALL'
+          ? `Composite weighted index across ${subset.length} clean logs`
+          : `Filtered to ${overviewRegionFilter} (${subset.length} logs)`;
+
+      document.getElementById('kpiHighCritShare').textContent = `${highCritShare.toFixed(1)}%`;
+      document.getElementById('kpiCritOnlyPill').textContent = `${critOnlyCount} Critical`;
+      document.getElementById('kpiHighCritSub').textContent = `${highCritCount} of ${subset.length} observations ≥ 50 PSI`;
+
+      document.getElementById('kpi2040Baseline').textContent = forecast.point2040.baselinePsi.toFixed(1);
+      document.getElementById('kpi2040SlopeSub').textContent =
+        `OLS drift: ${forecast.slope >= 0 ? '+' : ''}${forecast.slope} PSI/yr without policy`;
+
+      document.getElementById('kpi2040Intervention').textContent = forecast.point2040.interventionPsi.toFixed(1);
+      document.getElementById('kpi2040DeltaBadge').textContent = `${delta2040} PSI vs Baseline`;
+      document.getElementById('kpi2040TargetSub').textContent =
+        `${pctReduction2040}% reduction via ${(annualAbatementRate * 100).toFixed(1)}%/yr abatement`;
+
+      document.getElementById('trajectorySlopeTag').textContent =
+        `OLS Slope: ${forecast.slope >= 0 ? '+' : ''}${forecast.slope} PSI/yr`;
+
+      // Tier counts & percentages
+      const counts = { Low: 0, Moderate: 0, High: 0, Critical: 0 };
+      for (const r of subset) {
+        counts[r.risk_tier] = (counts[r.risk_tier] || 0) + 1;
+      }
+      const pct = c => `${c} (${Math.round((c / total) * 100)}%)`;
+      document.getElementById('tierCountLow').textContent = pct(counts.Low);
+      document.getElementById('tierCountModerate').textContent = pct(counts.Moderate);
+      document.getElementById('tierCountHigh').textContent = pct(counts.High);
+      document.getElementById('tierCountCritical').textContent = pct(counts.Critical);
+
+      // Render Interactive SVG Charts & Hotspot Table
+      renderTrajectorySvg(forecast.series);
+      renderDonutSvg(counts, subset.length);
+      renderHotspotTable();
+    }
+
+    function renderTrajectorySvg(series) {
+      const svg = document.getElementById('trajectorySvg');
+      const W = 760, H = 300;
+      const padL = 48, padR = 26, padT = 22, padB = 36;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xScale = idx => padL + (idx / Math.max(1, series.length - 1)) * plotW;
+      const yScale = val => padT + plotH - (Math.min(100, Math.max(0, val)) / 100) * plotH;
+
+      let out = '';
+
+      // Horizontal Gridlines & Y-Axis Labels
+      [0, 25, 50, 75, 100].forEach(tick => {
+        const y = yScale(tick);
+        const stroke = tick === 75 ? '#fecaca' : tick === 50 ? '#fde68a' : '#e2e8f0';
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${stroke}" stroke-width="1" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-weight="600">${tick}</text>`;
+      });
+
+      // Threshold subtle zone labels on right edge
+      out += `<text x="${W - padR - 4}" y="${yScale(75) - 4}" text-anchor="end" font-size="10" fill="#dc2626" font-weight="700">Critical Threshold (75)</text>`;
+
+      // X-Axis Year Labels (every 2 years + 2040)
+      series.forEach((pt, idx) => {
+        if (pt.year % 2 === 0 || idx === series.length - 1) {
+          const x = xScale(idx);
+          out += `<text x="${x}" y="${H - 12}" text-anchor="middle" font-size="11" fill="#475569" font-weight="600">${pt.year}</text>`;
+        }
+      });
+
+      // Build polyline paths
+      const baselinePts = series.map((pt, idx) => `${xScale(idx).toFixed(1)},${yScale(pt.baselinePsi).toFixed(1)}`).join(' ');
+      const interventionPts = series.map((pt, idx) => `${xScale(idx).toFixed(1)},${yScale(pt.interventionPsi).toFixed(1)}`).join(' ');
+
+      const histCoords = series
+        .map((pt, idx) => (pt.historicalPsi !== null ? `${xScale(idx).toFixed(1)},${yScale(pt.historicalPsi).toFixed(1)}` : null))
+        .filter(Boolean)
+        .join(' ');
+
+      // Shaded area between Baseline and SDG 6 Intervention (2026–2040)
+      const post2026 = series.map((pt, idx) => ({ pt, idx })).filter(o => o.pt.year >= 2026);
+      if (post2026.length > 1) {
+        const topEdge = post2026.map(o => `${xScale(o.idx).toFixed(1)},${yScale(o.pt.baselinePsi).toFixed(1)}`).join(' ');
+        const bottomEdge = [...post2026].reverse().map(o => `${xScale(o.idx).toFixed(1)},${yScale(o.pt.interventionPsi).toFixed(1)}`).join(' ');
+        out += `<polygon points="${topEdge} ${bottomEdge}" fill="rgba(16, 185, 129, 0.10)" />`;
+      }
+
+      // Lines
+      out += `<polyline fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,5" points="${baselinePts}" />`;
+      out += `<polyline fill="none" stroke="#059669" stroke-width="2.5" stroke-dasharray="4,3" points="${interventionPts}" />`;
+      if (histCoords) {
+        out += `<polyline fill="none" stroke="#0f4c5c" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" points="${histCoords}" />`;
+      }
+
+      // Data Point Circles & Key Numeric Callouts
+      series.forEach((pt, idx) => {
+        const cx = xScale(idx);
+        if (pt.historicalPsi !== null) {
+          const cy = yScale(pt.historicalPsi);
+          out += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#0f4c5c" stroke="#ffffff" stroke-width="1.5" />`;
+          if (pt.year === 2020 || pt.year === 2023 || pt.year === 2026) {
+            out += `<text x="${cx}" y="${cy - 9}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0f4c5c">${pt.historicalPsi.toFixed(1)}</text>`;
+          }
+        }
+        if (pt.year === 2040) {
+          const by = yScale(pt.baselinePsi);
+          const iy = yScale(pt.interventionPsi);
+          out += `<circle cx="${cx}" cy="${by}" r="5" fill="#dc2626" stroke="#ffffff" stroke-width="1.5" />`;
+          out += `<text x="${cx - 6}" y="${by - 9}" text-anchor="end" font-size="11" font-weight="800" fill="#dc2626">${pt.baselinePsi.toFixed(1)}</text>`;
+          out += `<circle cx="${cx}" cy="${iy}" r="5" fill="#059669" stroke="#ffffff" stroke-width="1.5" />`;
+          out += `<text x="${cx - 6}" y="${iy + 15}" text-anchor="end" font-size="11" font-weight="800" fill="#059669">${pt.interventionPsi.toFixed(1)}</text>`;
+        }
+
+        // Invisible vertical hover column for interactive tooltip
+        const colW = plotW / series.length;
+        out += `<rect x="${cx - colW / 2}" y="${padT}" width="${colW}" height="${plotH}" fill="transparent"
+                  style="cursor:crosshair;"
+                  onmousemove="showTrajectoryTooltip(event, ${pt.year}, ${pt.historicalPsi}, ${pt.baselinePsi}, ${pt.interventionPsi})"
+                  onmouseleave="hideTrajectoryTooltip()" />`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function showTrajectoryTooltip(evt, year, hist, base, target) {
+      const container = document.getElementById('trajectoryChartContainer');
+      const tip = document.getElementById('trajectoryTooltip');
+      const rect = container.getBoundingClientRect();
+      const left = Math.min(rect.width - 90, Math.max(90, evt.clientX - rect.left));
+      const top = Math.max(54, evt.clientY - rect.top);
+
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+      tip.innerHTML = `
+        <div style="font-weight:800;color:#67e8f9;margin-bottom:2px;">Year ${year}</div>
+        ${hist !== null ? `<div>Observed PSI: <strong>${hist.toFixed(2)}</strong></div>` : ''}
+        <div>Baseline Forecast: <strong style="color:#fca5a5;">${base.toFixed(2)}</strong></div>
+        <div>SDG 6 Target: <strong style="color:#6ee7b7;">${target.toFixed(2)}</strong></div>
+      `;
+      tip.classList.remove('hidden');
+    }
+
+    function hideTrajectoryTooltip() {
+      document.getElementById('trajectoryTooltip').classList.add('hidden');
+    }
+
+    function renderDonutSvg(counts, total) {
+      const svg = document.getElementById('donutSvg');
+      const cx = 120, cy = 120, r = 82, strokeW = 28;
+      const circumference = 2 * Math.PI * r;
+
+      const segments = [
+        { key: 'Low', count: counts.Low, color: '#10b981' },
+        { key: 'Moderate', count: counts.Moderate, color: '#f59e0b' },
+        { key: 'High', count: counts.High, color: '#f97316' },
+        { key: 'Critical', count: counts.Critical, color: '#ef4444' }
+      ];
+
+      let out = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="${strokeW}" />`;
+      let offset = 0;
+      const denom = total || 1;
+
+      for (const seg of segments) {
+        if (seg.count <= 0) continue;
+        const dash = (seg.count / denom) * circumference;
+        out += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+                  stroke="${seg.color}" stroke-width="${strokeW}"
+                  stroke-dasharray="${dash.toFixed(2)} ${circumference.toFixed(2)}"
+                  stroke-dashoffset="${(-offset).toFixed(2)}"
+                  transform="rotate(-90 ${cx} ${cy})" />`;
+        offset += dash;
+      }
+
+      out += `<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="28" font-weight="800" fill="#0f172a">${total}</text>`;
+      out += `<text x="${cx}" y="${cy + 16}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">CLEAN LOGS</text>`;
+
+      svg.innerHTML = out;
+    }
+
+    function renderHotspotTable() {
+      const regionGroups = {};
+      for (const r of cleanScoredRecords) {
+        if (!regionGroups[r.region]) {
+          regionGroups[r.region] = {
+            region: r.region,
+            count: 0,
+            sumPsi: 0,
+            maxPsi: 0,
+            sumDebris: 0,
+            sumTurb: 0,
+            sumPh: 0
+          };
+        }
+        const g = regionGroups[r.region];
+        g.count++;
+        g.sumPsi += r.psi_score;
+        g.maxPsi = Math.max(g.maxPsi, r.psi_score);
+        g.sumDebris += r.debris_density_kg_km2;
+        g.sumTurb += r.turbidity_ntu;
+        g.sumPh += r.ph_level;
+      }
+
+      const rows = Object.values(regionGroups)
+        .map(g => {
+          const avgPsi = g.sumPsi / g.count;
+          let statusTier = 'Low';
+          if (avgPsi >= 75 || g.maxPsi >= 80) statusTier = 'Critical';
+          else if (avgPsi >= 50) statusTier = 'High';
+          else if (avgPsi >= 25) statusTier = 'Moderate';
+
+          return {
+            region: g.region,
+            count: g.count,
+            avgPsi: avgPsi.toFixed(2),
+            maxPsi: g.maxPsi.toFixed(2),
+            avgDebris: (g.sumDebris / g.count).toFixed(1),
+            avgTurb: (g.sumTurb / g.count).toFixed(1),
+            avgPh: (g.sumPh / g.count).toFixed(2),
+            statusTier,
+            intervention: REGION_METADATA[g.region]?.intervention || 'Deploy real-time buoy telemetry & community cleanup'
+          };
+        })
+        .sort((a, b) => Number(b.avgPsi) - Number(a.avgPsi));
+
+      const tbody = document.getElementById('hotspotTableBody');
+      tbody.innerHTML = rows.map(row => {
+        const isHighlighted = overviewRegionFilter === row.region;
+        return `
+          <tr style="${isHighlighted ? 'background:var(--ocean-50);' : ''}">
+            <td style="font-weight:800;color:var(--slate-900);">${row.region}</td>
+            <td class="text-center" style="font-weight:600;color:var(--slate-600);">${row.count}</td>
+            <td class="text-right" style="font-weight:800;color:var(--slate-900);">${row.avgPsi}</td>
+            <td class="text-right" style="font-weight:700;color:var(--slate-700);">${row.maxPsi}</td>
+            <td class="text-right" style="color:var(--slate-600);">${row.avgDebris}</td>
+            <td class="text-right" style="color:var(--slate-600);">${row.avgTurb}</td>
+            <td class="text-right" style="color:var(--slate-600);">${row.avgPh}</td>
+            <td class="text-center">${getRiskBadgeHtml(row.statusTier)}</td>
+            <td style="font-size:12px;color:var(--slate-600);max-width:290px;">${row.intervention}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. VIEW 2: FIELD OBSERVATION FORM & CSV INGESTION PORTAL
+    // =========================================================================
+    function syncRegionDefaults() {
+      const region = document.getElementById('inputRegion').value;
+      const meta = REGION_METADATA[region];
+      if (meta) {
+        document.getElementById('inputWaterBody').value = meta.waterBody;
+        document.getElementById('inputLat').value = meta.lat;
+        document.getElementById('inputLon').value = meta.lon;
+      }
+    }
+
+    function updateLiveFormPreview() {
+      const debris = Number(document.getElementById('inputDebris').value);
+      const turbidity = Number(document.getElementById('inputTurbidity').value);
+      const ph = Number(document.getElementById('inputPh').value);
+
+      document.getElementById('valDebris').textContent = `${debris} kg/km²`;
+      document.getElementById('valTurbidity').textContent = `${turbidity} NTU`;
+      document.getElementById('valPh').textContent = `${ph.toFixed(1)} pH`;
+
+      const { psi, tier } = computePsiAndTier(debris, turbidity, ph);
+      document.getElementById('previewPsiNumber').textContent = psi.toFixed(2);
+
+      const badge = document.getElementById('previewPsiBadge');
+      badge.textContent = tier;
+      badge.className = 'badge ' + ({
+        Low: 'badge-low',
+        Moderate: 'badge-moderate',
+        High: 'badge-high',
+        Critical: 'badge-critical'
+      }[tier] || 'badge-low');
+    }
+
+    document.getElementById('fieldObservationForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const region = document.getElementById('inputRegion').value;
+      const waterBody = document.getElementById('inputWaterBody').value.trim();
+      const lat = Number(document.getElementById('inputLat').value);
+      const lon = Number(document.getElementById('inputLon').value);
+      const debris = Number(document.getElementById('inputDebris').value);
+      const turbidity = Number(document.getElementById('inputTurbidity').value);
+      const ph = Number(document.getElementById('inputPh').value);
+      const source = document.getElementById('inputSource').value;
+
+      const now = new Date();
+      const isoStamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:00`;
+      const newId = `WQ-${1001 + rawRecords.length}`;
+
+      rawRecords.push({
+        record_id: newId,
+        timestamp: isoStamp,
+        region,
+        water_body: waterBody,
+        latitude: lat,
+        longitude: lon,
+        debris_density_kg_km2: debris,
+        turbidity_ntu: turbidity,
+        ph_level: ph,
+        source_type: source
+      });
+
+      runAnalyticsPipeline(rawRecords);
+      refreshAllViews();
+
+      const { psi, tier } = computePsiAndTier(debris, turbidity, ph);
+      document.getElementById('etlAuditSummary').innerHTML = `
+        <p style="font-weight:700;color:var(--emerald-700);">✓ Field record ${newId} ingested (${isoStamp})</p>
+        <p>Region: <strong>${region}</strong> | Computed PSI: <strong>${psi.toFixed(2)}</strong> (${tier}) | Overview KPIs updated.</p>
+      `;
+
+      showToast(
+        `Observation ${newId} validated & scored (PSI: ${psi.toFixed(2)} — ${tier}). All Overview KPIs & 2040 forecasts updated!`,
+        tier === 'Critical' ? 'warning' : 'success'
+      );
+    });
+
+    function parseCsvText(text) {
+      const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        throw new Error('CSV file must include a header row and at least one data row.');
+      }
+      const headers = lines[0].split(',').map(h => h.trim());
+      const missing = REQUIRED_COLUMNS.filter(col => !headers.includes(col));
+      if (missing.length > 0) {
+        throw new Error(`Missing required schema column(s): ${missing.join(', ')}`);
+      }
+
+      const parsedRows = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim());
+        const obj = {};
+        headers.forEach((h, idx) => {
+          obj[h] = cols[idx] !== undefined ? cols[idx] : '';
+        });
+        parsedRows.push(obj);
+      }
+      return parsedRows;
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const importedRows = parseCsvText(e.target.result);
+          const prevDup = etlStats.duplicatesRemoved;
+          const prevNull = etlStats.nullsImputed;
+
+          rawRecords = rawRecords.concat(importedRows);
+          runAnalyticsPipeline(rawRecords);
+          refreshAllViews();
+
+          const newDups = etlStats.duplicatesRemoved - prevDup;
+          const newNulls = etlStats.nullsImputed - prevNull;
+
+          document.getElementById('etlAuditSummary').innerHTML = `
+            <p style="font-weight:700;color:var(--emerald-700);">✓ Batch CSV "${file.name}" processed (${importedRows.length} rows)</p>
+            <p>Duplicates stripped: <strong>${newDups}</strong> | Null values median-imputed: <strong>${newNulls}</strong></p>
+          `;
+
+          showToast(
+            `Imported "${file.name}": ${importedRows.length} rows processed (${newDups} duplicates removed, ${newNulls} nulls imputed).`,
+            'success'
+          );
+        } catch (err) {
+          showToast(`CSV Ingestion Error: ${err.message}`, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSampleCsv() {
+      const csvContent = [
+        'record_id,timestamp,region,water_body,latitude,longitude,debris_density_kg_km2,turbidity_ntu,ph_level,source_type',
+        'WQ-9001,2026-11-15 09:00:00,Yamuna Basin - Noida,Yamuna River,28.5412,77.3891,410.5,82.0,8.9,Govt/Sensor',
+        'WQ-9002,2026-11-16 14:20:00,Surajpur Wetland,Surajpur Lake,28.5180,77.4920,65.0,14.5,7.1,Crowdsourced',
+        'WQ-9003,2026-11-18 11:45:00,Hindon River - Ghaziabad,Hindon River,28.6692,77.4538,465.0,91.2,9.3,Crowdsourced',
+        'WQ-9004,2026-11-20 16:10:00,Ganga Canal - Bulandshahr,Upper Ganga Canal,28.4070,77.8498,145.0,,7.4,Govt/Sensor'
+      ].join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'sample_water_data.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    function loadDemoSpikeData() {
+      const prevDup = etlStats.duplicatesRemoved;
+      const prevNull = etlStats.nullsImputed;
+
+      const demoBatch = [
+        {
+          record_id: 'WQ-SPIKE-1',
+          timestamp: '2026-12-01 08:45:00',
+          region: 'Hindon River - Ghaziabad',
+          water_body: 'Hindon Industrial Reach',
+          latitude: 28.6692,
+          longitude: 77.4538,
+          debris_density_kg_km2: 472.0,
+          turbidity_ntu: 92.5,
+          ph_level: 9.4,
+          source_type: 'Govt/Sensor'
+        },
+        {
+          record_id: 'WQ-SPIKE-DUP',
+          timestamp: '2026-12-01 08:45:00',
+          region: 'Hindon River - Ghaziabad',
+          water_body: 'Hindon Industrial Reach',
+          latitude: 28.6692,
+          longitude: 77.4538,
+          debris_density_kg_km2: 472.0,
+          turbidity_ntu: 92.5,
+          ph_level: 9.4,
+          source_type: 'Govt/Sensor'
+        },
+        {
+          record_id: 'WQ-SPIKE-2',
+          timestamp: '2026-12-01 11:15:00',
+          region: 'Yamuna Basin - Noida',
+          water_body: 'Okhla Downstream Channel',
+          latitude: 28.5355,
+          longitude: 77.3910,
+          debris_density_kg_km2: 440.0,
+          turbidity_ntu: 86.0,
+          ph_level: 8.8,
+          source_type: 'Crowdsourced'
+        },
+        {
+          record_id: 'WQ-SPIKE-3',
+          timestamp: '2026-12-02 09:30:00',
+          region: 'Surajpur Wetland',
+          water_body: 'Surajpur North Marsh',
+          latitude: 28.5180,
+          longitude: 77.4920,
+          debris_density_kg_km2: 78.0,
+          turbidity_ntu: '',
+          ph_level: 7.2,
+          source_type: 'Crowdsourced'
+        }
+      ];
+
+      rawRecords = rawRecords.concat(demoBatch);
+      runAnalyticsPipeline(rawRecords);
+      refreshAllViews();
+
+      const newDups = etlStats.duplicatesRemoved - prevDup;
+      const newNulls = etlStats.nullsImputed - prevNull;
+
+      document.getElementById('etlAuditSummary').innerHTML = `
+        <p style="font-weight:700;color:var(--amber-800);">⚡ Demo Spike Batch Ingested (4 raw rows)</p>
+        <p>Duplicates removed: <strong>${newDups}</strong> | Missing turbidity imputed: <strong>${newNulls}</strong> | Critical alerts updated.</p>
+      `;
+
+      showToast(
+        `Demo Spike Batch ingested: 3 valid records added, ${newDups} duplicate stripped, ${newNulls} null value imputed.`,
+        'warning'
+      );
+    }
+
+    // =========================================================================
+    // 6. VIEW 3: COMPARATIVE ANALYTICS VIEW (CUSTOM SVG SCATTER & BAR CHARTS)
+    // =========================================================================
+    function populateYearFilters() {
+      const years = [...new Set(cleanScoredRecords.map(r => r.year))].sort((a, b) => a - b);
+      const minYr = years[0] || 2020;
+      const maxYr = years[years.length - 1] || 2026;
+
+      const startSel = document.getElementById('filterYearStart');
+      const endSel = document.getElementById('filterYearEnd');
+      const prevStart = Number(startSel.value) || minYr;
+      const prevEnd = Number(endSel.value) || maxYr;
+
+      startSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+      endSel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+
+      startSel.value = years.includes(prevStart) ? prevStart : minYr;
+      endSel.value = years.includes(prevEnd) ? prevEnd : maxYr;
+    }
+
+    function resetComparativeFilters() {
+      document.getElementById('filterRegion').value = 'ALL';
+      document.getElementById('filterSource').value = 'ALL';
+      document.getElementById('filterRisk').value = 'ALL';
+      document.getElementById('recordSearchInput').value = '';
+      populateYearFilters();
+      const years = [...new Set(cleanScoredRecords.map(r => r.year))].sort((a, b) => a - b);
+      document.getElementById('filterYearStart').value = years[0];
+      document.getElementById('filterYearEnd').value = years[years.length - 1];
+      renderComparativeView();
+    }
+
+    function renderComparativeView() {
+      const regionVal = document.getElementById('filterRegion').value;
+      const sourceVal = document.getElementById('filterSource').value;
+      const riskVal = document.getElementById('filterRisk').value;
+      const yrStart = Number(document.getElementById('filterYearStart').value);
+      const yrEnd = Number(document.getElementById('filterYearEnd').value);
+      const searchQuery = document.getElementById('recordSearchInput').value.trim().toLowerCase();
+
+      const filtered = cleanScoredRecords.filter(r => {
+        if (regionVal !== 'ALL' && r.region !== regionVal) return false;
+        if (sourceVal !== 'ALL' && r.source_type !== sourceVal) return false;
+        if (riskVal !== 'ALL' && r.risk_tier !== riskVal) return false;
+        if (r.year < Math.min(yrStart, yrEnd) || r.year > Math.max(yrStart, yrEnd)) return false;
+        if (searchQuery) {
+          const hay = `${r.record_id} ${r.region} ${r.water_body} ${r.source_type} ${r.risk_tier}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredRecordCounter').textContent =
+        `Showing ${filtered.length} of ${cleanScoredRecords.length} validated observations`;
+
+      renderScatterSvg(filtered);
+      renderBarSvg(filtered);
+
+      const sortedRecords = [...filtered].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+      const recordsBody = document.getElementById('recordsTableBody');
+
+      if (!sortedRecords.length) {
+        recordsBody.innerHTML = `
+          <tr>
+            <td colspan="10" class="text-center" style="padding:28px;color:var(--slate-500);">
+              No validated observations match the current filter selection.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      recordsBody.innerHTML = sortedRecords.map(r => `
+        <tr>
+          <td style="font-family:monospace;font-weight:700;color:var(--ocean-900);">${r.record_id}</td>
+          <td style="font-size:12px;color:var(--slate-500);white-space:nowrap;">${r.timestamp}</td>
+          <td>
+            <div style="font-weight:700;color:var(--slate-900);">${r.region}</div>
+            <div style="font-size:11px;color:var(--slate-500);">${r.water_body}</div>
+          </td>
+          <td style="font-family:monospace;font-size:11px;color:var(--slate-500);white-space:nowrap;">${r.latitude}, ${r.longitude}</td>
+          <td class="text-right">${r.debris_density_kg_km2} <span style="font-size:10px;color:var(--slate-400);">kg/km²</span></td>
+          <td class="text-right">${r.turbidity_ntu} <span style="font-size:10px;color:var(--slate-400);">NTU</span></td>
+          <td class="text-right">${r.ph_level}</td>
+          <td>
+            <span style="padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;${r.source_type === 'Govt/Sensor' ? 'background:#e0f2fe;color:#0369a1;' : 'background:#f3e8ff;color:#7e22ce;'}">
+              ${r.source_type}
+            </span>
+          </td>
+          <td class="text-right" style="font-weight:800;color:var(--slate-900);">${r.psi_score.toFixed(2)}</td>
+          <td class="text-center">${getRiskBadgeHtml(r.risk_tier)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderScatterSvg(filtered) {
+      const svg = document.getElementById('scatterSvg');
+      const W = 540, H = 290;
+      const padL = 46, padR = 20, padT = 18, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const xScale = d => padL + (Math.min(500, Math.max(0, d)) / 500) * plotW;
+      const yScale = t => padT + plotH - (Math.min(100, Math.max(0, t)) / 100) * plotH;
+
+      const tierColors = {
+        Low: '#10b981',
+        Moderate: '#f59e0b',
+        High: '#f97316',
+        Critical: '#ef4444'
+      };
+
+      let out = '';
+      [0, 25, 50, 75, 100].forEach(tick => {
+        const y = yScale(tick);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b" font-weight="600">${tick}</text>`;
+      });
+
+      [0, 125, 250, 375, 500].forEach(tick => {
+        const x = xScale(tick);
+        out += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#f1f5f9" stroke-width="1" />`;
+        out += `<text x="${x}" y="${H - 18}" text-anchor="middle" font-size="10.5" fill="#64748b" font-weight="600">${tick}</text>`;
+      });
+
+      out += `<text x="${padL + plotW / 2}" y="${H - 3}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">Debris Density (kg/km²)</text>`;
+
+      filtered.forEach(r => {
+        const cx = xScale(r.debris_density_kg_km2);
+        const cy = yScale(r.turbidity_ntu);
+        const color = tierColors[r.risk_tier] || '#0f4c5c';
+        out += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="5.5" fill="${color}" fill-opacity="0.86" stroke="#ffffff" stroke-width="1.2"
+                  style="cursor:pointer;"
+                  onmousemove="showScatterTooltip(event, '${r.record_id}', '${r.region}', ${r.debris_density_kg_km2}, ${r.turbidity_ntu}, ${r.psi_score})"
+                  onmouseleave="hideScatterTooltip()" />`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function showScatterTooltip(evt, id, region, debris, turb, psi) {
+      const container = document.getElementById('scatterChartContainer');
+      const tip = document.getElementById('scatterTooltip');
+      const rect = container.getBoundingClientRect();
+      tip.style.left = `${Math.min(rect.width - 100, Math.max(100, evt.clientX - rect.left))}px`;
+      tip.style.top = `${Math.max(54, evt.clientY - rect.top)}px`;
+      tip.innerHTML = `
+        <div style="font-weight:800;color:#67e8f9;">${id} • ${region}</div>
+        <div>Debris: <strong>${debris} kg/km²</strong> | Turbidity: <strong>${turb} NTU</strong></div>
+        <div>Composite PSI: <strong>${psi.toFixed(2)}</strong></div>
+      `;
+      tip.classList.remove('hidden');
+    }
+
+    function hideScatterTooltip() {
+      document.getElementById('scatterTooltip').classList.add('hidden');
+    }
+
+    function renderBarSvg(filtered) {
+      const svg = document.getElementById('barSvg');
+      const W = 540, H = 290;
+      const padL = 46, padR = 20, padT = 22, padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const yScale = val => padT + plotH - (Math.min(100, Math.max(0, val)) / 100) * plotH;
+      const regions = Object.keys(REGION_METADATA);
+
+      let out = '';
+      [0, 25, 50, 75, 100].forEach(tick => {
+        const y = yScale(tick);
+        out += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1" />`;
+        out += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64748b" font-weight="600">${tick}</text>`;
+      });
+
+      const slotW = plotW / regions.length;
+      const barW = Math.min(62, slotW * 0.56);
+
+      regions.forEach((reg, idx) => {
+        const subset = filtered.filter(r => r.region === reg);
+        const avg = subset.length ? subset.reduce((s, r) => s + r.psi_score, 0) / subset.length : 0;
+
+        let color = '#10b981';
+        if (avg >= 75) color = '#ef4444';
+        else if (avg >= 50) color = '#f97316';
+        else if (avg >= 25) color = '#f59e0b';
+
+        const x = padL + idx * slotW + (slotW - barW) / 2;
+        const y = yScale(avg);
+        const barH = Math.max(2, padT + plotH - y);
+
+        out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${barH.toFixed(1)}" rx="8" fill="${color}" />`;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0f172a">${avg.toFixed(1)}</text>`;
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 18}" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">${REGION_METADATA[reg].shortName}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    // =========================================================================
+    // 7. NAVIGATION, TOASTS & INITIAL BOOTSTRAP
+    // =========================================================================
+    function switchView(viewName) {
+      ['overview', 'portal', 'comparative'].forEach(v => {
+        const section = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        if (v === viewName) {
+          section.classList.remove('hidden');
+          tab.classList.add('active');
+        } else {
+          section.classList.add('hidden');
+          tab.classList.remove('active');
+        }
+      });
+
+      if (viewName === 'overview') renderOverviewDashboard();
+      if (viewName === 'comparative') renderComparativeView();
+    }
+
+    function inspectCriticalRecords() {
+      switchView('comparative');
+      document.getElementById('filterRisk').value = 'Critical';
+      renderComparativeView();
+    }
+
+    function showToast(msg, type = 'success') {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastMessage').textContent = msg;
+      banner.className = `toast-banner toast-${type}`;
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+
+    function refreshAllViews() {
+      updateHeaderAndAlerts();
+      populateYearFilters();
+      renderOverviewDashboard();
+      renderComparativeView();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      rawRecords = generateInitialDataset();
+      runAnalyticsPipeline(rawRecords);
+      updateLiveFormPreview();
+      refreshAllViews();
+    });
+  </script>
+</body>
+</html>
